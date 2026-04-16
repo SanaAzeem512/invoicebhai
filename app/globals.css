@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@source "./*.{ts,tsx}";
+@source "./components/*.{ts,tsx}";
+
+/* Linear.app design tokens — extracted from their production CSS */
+@theme {
+  /* Backgrounds */
+  --color-void: #010102;           /* marketing / hero bg */
+  --color-page-bg: #08090a;        /* primary page bg */
+  --color-surface: #0f1011;        /* level-1 panel / card */
+  --color-surface-raised: #141516; /* level-2 elevated */
+  --color-surface-inset: #191a1b;  /* level-3 deeper */
+
+  /* Text */
+  --color-ink: #f7f8f8;            /* primary text */
+  --color-ink-secondary: #d0d6e0;  /* secondary text */
+  --color-ink-muted: #8a8f98;      /* tertiary text */
+  --color-ink-faint: #62666d;      /* quaternary text */
+
+  /* Borders */
+  --color-border: #23252a;         /* border-primary */
+  --color-border-strong: #34343a;  /* border-secondary */
+
+  /* Brand */
+  --color-accent: #5e6ad2;         /* Linear brand indigo */
+  --color-accent-2: #7170ff;       /* accent light / hover */
+  --color-accent-dark: #4f5bba;
+  --color-accent-bg: #18182f;      /* accent tint bg */
+
+  /* Status */
+  --color-emerald: #27a644;
+  --color-emerald-bg: #0d2e16;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-page-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Animated gradient text — Linear's shimmer headline technique */
+@keyframes gradient-shift {
+  0%   { background-position: 200% center; }
+  100% { background-position: 0%   center; }
+}
+
+.text-gradient-animate {
+  background-size: 200% auto;
+  animation: gradient-shift 4s linear infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
