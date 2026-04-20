@@ -5,6 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function SixtyMoment() {
   const sectionRef = useRef<HTMLElement>(null);
   const sixRef     = useRef<HTMLDivElement>(null);

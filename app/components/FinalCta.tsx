@@ -3,8 +3,11 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MessageCircle, ArrowRight } from "lucide-react";
 import { WA_URL } from "@/lib/constants";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function FinalCta() {
   const sectionRef = useRef<HTMLElement>(null);
