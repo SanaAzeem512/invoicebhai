@@ -1,97 +1,122 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import MobileMenu from "./MobileMenu";
+import { useEffect, useState } from "react";
+import { Menu, X, MessageCircle, ArrowRight } from "lucide-react";
+import { WA_URL } from "@/lib/constants";
 
-const links = [
-  { label: "Product", href: "#features" },
-  { label: "How it works", href: "#how-it-works" },
+const navLinks = [
+  { label: "How it works", href: "#how" },
+  { label: "Features", href: "#features" },
   { label: "Pricing", href: "#pricing" },
-  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.55, ease: [0.19, 1, 0.22, 1] }}
-      className={`fixed top-0 inset-x-0 z-50 border-b transition-all duration-300 ${
-        scrolled
-          ? "bg-[rgba(8,9,10,0.88)] backdrop-blur-[20px] border-white/[0.06]"
-          : "bg-transparent border-white/[0.04]"
-      }`}
-    >
-      <nav
-        className="max-w-[1200px] mx-auto px-6 h-[72px] flex items-center justify-between"
-        aria-label="Main navigation"
-      >
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <motion.div
-            whileHover={{ scale: 1.08, rotate: 4 }}
-            transition={{ type: "spring", stiffness: 450, damping: 18 }}
-            className="w-[26px] h-[26px] rounded-[5px] flex items-center justify-center"
-            style={{
-              background: "linear-gradient(135deg, #5e6ad2 0%, #7170ff 100%)",
-              boxShadow: "0 2px 8px -2px rgba(94,106,210,0.5)",
-            }}
-          >
-            <span className="text-white text-[9px] font-bold tracking-tight">
-              IB
-            </span>
-          </motion.div>
-          <span className="font-semibold text-[14px] tracking-[-0.012em] text-ink/90">
-            InvoiceBhai
-          </span>
-        </Link>
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
-          {links.map((link) => (
-            <Link
+  return (
+    <>
+      <nav
+        className={`navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/90 backdrop-blur-md border-b border-border"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2">
+            <span className="font-heading font-bold text-xl text-ink tracking-tight">
+              Invoice<span className="text-green">Bhai</span>
+            </span>
+          </Link>
+
+          {/* Desktop nav */}
+          <ul className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="text-sm font-medium text-ink-muted hover:text-ink transition-colors duration-200"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop CTA */}
+          <a
+            href={WA_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-green text-ink text-sm font-semibold hover:bg-green-deep transition-colors duration-200 cursor-pointer"
+          >
+            <MessageCircle size={15} strokeWidth={2.2} />
+            Open WhatsApp
+            <ArrowRight size={14} strokeWidth={2.2} />
+          </a>
+
+          {/* Mobile hamburger */}
+          <button
+            className="md:hidden p-2 text-ink hover:text-green transition-colors"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile overlay menu */}
+      <div
+        id="mobile-nav"
+        className={`fixed inset-0 z-40 bg-white flex flex-col transition-all duration-300 md:hidden ${
+          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="h-16" />
+        <div className="flex flex-col items-center justify-center flex-1 gap-8 p-8">
+          {navLinks.map((link) => (
+            <a
               key={link.href}
               href={link.href}
-              className="text-[14px] text-ink-muted hover:text-ink-secondary transition-colors duration-150 tracking-[-0.011em]"
+              onClick={() => setMenuOpen(false)}
+              className="font-heading text-3xl font-bold text-ink hover:text-green transition-colors"
             >
               {link.label}
-            </Link>
+            </a>
           ))}
-        </div>
-
-        {/* Desktop CTAs */}
-        <div className="hidden md:flex items-center gap-1.5">
-          <Link
-            href="/login"
-            className="text-[13px] text-ink-muted hover:text-ink-secondary px-3 py-1.5 rounded transition-colors duration-150"
+          <a
+            href={WA_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-[4px] bg-green text-ink font-semibold hover:bg-green-deep transition-colors"
           >
-            Log in
-          </Link>
-          <motion.div whileHover={{ filter: "brightness(1.15)" }} whileTap={{ scale: 0.97 }}>
-            <Link
-              href="/signup"
-              className="text-[13px] font-medium bg-accent text-white px-3.5 py-1.5 rounded transition-all duration-150 block"
-              style={{
-                boxShadow: "0 0 0 1px rgba(94,106,210,0.5)",
-              }}
-            >
-              Get started
-            </Link>
-          </motion.div>
+            <MessageCircle size={16} />
+            Open WhatsApp
+          </a>
         </div>
-
-        <MobileMenu links={links} />
-      </nav>
-    </motion.header>
+        <p className="text-center text-xs text-ink-muted pb-8 tracking-widest">
+          भाई का भरोसा
+        </p>
+      </div>
+    </>
   );
 }

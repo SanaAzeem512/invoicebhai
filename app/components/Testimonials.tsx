@@ -1,189 +1,167 @@
 "use client";
 
-import { motion } from "motion/react";
-import FadeUp from "./FadeUp";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 
-const testimonials = [
+const QUOTES = [
   {
-    quote: "Haha at first it sounded like it was too good to be true but little did I know I was in for such a surprise. It is that good. I'm genuinely impressed.",
+    text: "Haha at first it sounded like it was too good to be true but little did I know I was in for such a surprise. It is that good. I'm genuinely impressed.",
     name: "Rajesh Kumar",
     role: "Business Owner",
-    location: "Bihar",
-    initials: "RK",
-    tag: "Business",
-    featured: false,
-    hue: 240,
+    city: "Bihar",
+    initial: "R",
+    color: "#25D366",
   },
   {
-    quote: "Its like you got a very professional account at a fraction of the cost. I have never had a pleasant moment when it comes to Invoicing. Looks like I am sorted for good. Cheers to the InvoiceBhai team for this!",
+    text: "Its like you got a very professional accountant at a fraction of the cost. I have never had a pleasant moment when it comes to Invoicing. Looks like I am sorted for good. Cheers to the InvoiceBhai team for this!",
     name: "Priya Mehta",
     role: "Freelancer",
-    location: "Indore",
-    initials: "PM",
-    tag: "Freelancer",
-    featured: true,
-    hue: 255,
+    city: "Indore",
+    initial: "P",
+    color: "#128C7E",
   },
   {
-    quote: "Been using Zoho, Though they have almost everything, They still don't have anything as good as this. Invoicing on WhatsApp, What else could you give a business owner for ease.",
+    text: "Been using Zoho. Though they have almost everything, they still don't have anything as good as this. Invoicing on WhatsApp — what else could you give a business owner for ease.",
     name: "Amit Sharma",
     role: "Business Owner",
-    location: "Lucknow",
-    initials: "AS",
-    tag: "Business",
-    featured: false,
-    hue: 265,
+    city: "Lucknow",
+    initial: "A",
+    color: "#075E54",
   },
 ];
 
-export default function Testimonials() {
+function Stars() {
   return (
-    <section
-      className="py-20 sm:py-28 relative overflow-hidden"
-      style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
-    >
-      {/* Subtle section bg tint */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: "radial-gradient(ellipse 80% 50% at 50% 100%, rgba(94,106,210,0.05) 0%, transparent 70%)" }}
-      />
+    <div className="flex gap-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <svg key={i} width="14" height="14" viewBox="0 0 14 14" fill="#25D366">
+          <path d="M7 1l1.545 3.13 3.455.5-2.5 2.435.59 3.435L7 8.885 3.91 10.5l.59-3.435L2 4.63l3.455-.5z" />
+        </svg>
+      ))}
+    </div>
+  );
+}
 
-      <div className="relative max-w-[1200px] mx-auto px-6">
-        <FadeUp className="text-center max-w-lg mx-auto mb-14">
-          <p className="text-[12px] uppercase tracking-[0.14em] text-accent font-medium mb-3">Testimonials</p>
-          <h2 className="text-[32px] sm:text-[40px] font-semibold text-ink tracking-[-0.022em] leading-[1.08] mb-3">
-            What our users say
+export default function Testimonials() {
+  const sectionRef  = useRef<HTMLElement>(null);
+  const headerRef   = useRef<HTMLDivElement>(null);
+  const featuredRef = useRef<HTMLDivElement>(null);
+  const card0Ref    = useRef<HTMLDivElement>(null);
+  const card1Ref    = useRef<HTMLDivElement>(null);
+  const sideQuotes = [QUOTES[0], QUOTES[2]];
+
+  useGSAP(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    gsap.fromTo(headerRef.current,
+      { y: 28, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.75, ease: "power3.out",
+        scrollTrigger: { trigger: headerRef.current, start: "top 85%" } }
+    );
+
+    /* Featured card slides in from the left */
+    gsap.fromTo(featuredRef.current,
+      { x: -60, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.9, ease: "power3.out",
+        scrollTrigger: { trigger: featuredRef.current, start: "top 80%" } }
+    );
+
+    /* Small cards slide in from the right, staggered */
+    [card0Ref, card1Ref].forEach((ref, i) => {
+      gsap.fromTo(ref.current,
+        { x: 60, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.75, ease: "power3.out", delay: i * 0.12,
+          scrollTrigger: { trigger: ref.current, start: "top 82%" } }
+      );
+    });
+  }, { scope: sectionRef });
+
+  return (
+    <section ref={sectionRef} className="bg-white py-24 lg:py-32 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+
+        {/* Header */}
+        <div ref={headerRef} className="mb-16">
+          <p className="text-green text-xs font-bold tracking-[0.3em] uppercase mb-4">Real businesses</p>
+          <h2
+            className="font-heading font-extrabold text-ink leading-tight"
+            style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}
+          >
+            What they said after
+            <br />
+            their first invoice.
           </h2>
-          <p className="text-[15px] text-ink-muted tracking-[-0.011em]">
-            Trusted by businesses across India
-          </p>
-        </FadeUp>
-
-        {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-4 items-stretch">
-          {testimonials.map((t, i) => (
-            <motion.figure
-              key={t.name}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: i * 0.1, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] }}
-              whileHover={{ y: -5, transition: { type: "spring", stiffness: 300, damping: 25 } }}
-              className="relative rounded-2xl flex flex-col overflow-hidden cursor-default"
-              style={
-                t.featured
-                  ? {
-                      background: "linear-gradient(165deg, #1c1d35 0%, #0d0e1c 100%)",
-                      border: "1px solid rgba(94,106,210,0.32)",
-                      boxShadow: "0 0 0 1px rgba(94,106,210,0.08), 0 24px 64px -16px rgba(94,106,210,0.28)",
-                    }
-                  : {
-                      background: "#0f1011",
-                      border: "1px solid rgba(255,255,255,0.07)",
-                    }
-              }
-            >
-              {t.featured && (
-                <div className="h-[2px] w-full" style={{ background: "linear-gradient(90deg, transparent 0%, rgba(113,112,255,0.7) 50%, transparent 100%)" }} />
-              )}
-
-              <div className="p-7 flex flex-col gap-5 flex-1">
-                {/* Stars */}
-                <div className="flex gap-1" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, si) => (
-                    <motion.svg
-                      key={si}
-                      initial={{ opacity: 0, scale: 0 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ type: "spring", stiffness: 500, damping: 18, delay: i * 0.1 + si * 0.06 }}
-                      className="w-3.5 h-3.5"
-                      viewBox="0 0 12 12"
-                      fill="#f59e0b"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 0l1.5 4.5H12L8.25 7.5l1.5 4.5L6 9 2.25 12l1.5-4.5L0 4.5h4.5z" />
-                    </motion.svg>
-                  ))}
-                </div>
-
-                {/* Large decorative quote */}
-                <div
-                  className="text-[64px] leading-none font-serif select-none -mb-5"
-                  style={{ color: t.featured ? "rgba(113,112,255,0.18)" : "rgba(255,255,255,0.05)" }}
-                  aria-hidden="true"
-                >
-                  &ldquo;
-                </div>
-
-                {/* Quote */}
-                <blockquote
-                  className="text-[14px] leading-[1.75] tracking-[-0.011em] flex-1"
-                  style={{ color: t.featured ? "rgba(208,214,224,0.8)" : "#8a8f98" }}
-                >
-                  {t.quote}
-                </blockquote>
-
-                {/* Tag */}
-                <div
-                  className="self-start text-[10px] font-semibold px-2.5 py-1 rounded-full"
-                  style={
-                    t.featured
-                      ? { background: "rgba(94,106,210,0.14)", color: "#828fff", border: "1px solid rgba(94,106,210,0.22)" }
-                      : { background: "rgba(255,255,255,0.05)", color: "#62666d", border: "1px solid rgba(255,255,255,0.08)" }
-                  }
-                >
-                  {t.tag}
-                </div>
-
-                {/* Author */}
-                <figcaption
-                  className="flex items-center gap-3 pt-4"
-                  style={{ borderTop: `1px solid ${t.featured ? "rgba(94,106,210,0.15)" : "rgba(255,255,255,0.06)"}` }}
-                >
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold text-white"
-                    style={{ background: `linear-gradient(135deg, hsl(${t.hue}, 65%, 55%) 0%, hsl(${t.hue + 20}, 70%, 65%) 100%)` }}
-                  >
-                    {t.initials}
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-semibold text-ink tracking-[-0.012em]">{t.name}</p>
-                    <p className="text-[11px] text-ink-faint tracking-[-0.011em]">{t.role} · {t.location}</p>
-                  </div>
-                </figcaption>
-              </div>
-            </motion.figure>
-          ))}
         </div>
 
-        {/* Stats strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="mt-12 rounded-2xl p-6 grid grid-cols-3 gap-6"
-          style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}
-        >
-          {[
-            { value: "75,000+", label: "businesses trust InvoiceBhai" },
-            { value: "4.9 / 5", label: "average rating" },
-            { value: "₹500 Cr+", label: "invoiced this year" },
-          ].map((s, i) => (
-            <motion.div
-              key={s.value}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 + i * 0.08, duration: 0.4 }}
-              className="flex flex-col items-center gap-1 text-center"
-            >
-              <span className="text-[22px] sm:text-[26px] font-semibold text-ink tracking-[-0.025em]">{s.value}</span>
-              <span className="text-[12px] text-ink-faint tracking-[-0.011em]">{s.label}</span>
-            </motion.div>
-          ))}
-        </motion.div>
+        {/* Staggered grid: large dark card + two stacked */}
+        <div className="grid md:grid-cols-[1.3fr_1fr] gap-6">
+
+          {/* Featured — dark card, slides from left */}
+          <div
+            ref={featuredRef}
+            className="flex flex-col justify-between rounded-2xl p-8 md:p-10"
+            style={{ backgroundColor: "#0D0D0D" }}
+          >
+            <div>
+              <Stars />
+              <blockquote
+                className="font-heading font-bold text-white-pure mt-6 leading-snug"
+                style={{ fontSize: "clamp(1.3rem, 2.6vw, 2rem)" }}
+              >
+                &ldquo;{QUOTES[1].text}&rdquo;
+              </blockquote>
+            </div>
+            <div className="flex items-center gap-3 mt-10 pt-6 border-t border-white/10">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center text-white-pure font-bold text-sm shrink-0" style={{ backgroundColor: QUOTES[1].color }}>
+                {QUOTES[1].initial}
+              </div>
+              <div>
+                <p className="text-white-pure font-semibold text-sm">{QUOTES[1].name}</p>
+                <p className="text-white-pure/50 text-xs">{QUOTES[1].role} · {QUOTES[1].city}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Two smaller cards — slide from right */}
+          <div className="flex flex-col gap-6">
+            <div ref={card0Ref} className="flex flex-col justify-between rounded-2xl p-7 border border-border flex-1">
+              <div>
+                <Stars />
+                <blockquote className="text-ink-soft text-base leading-relaxed mt-4">
+                  &ldquo;{sideQuotes[0].text}&rdquo;
+                </blockquote>
+              </div>
+              <div className="flex items-center gap-3 mt-6 pt-4 border-t border-border">
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-white-pure font-bold text-xs shrink-0" style={{ backgroundColor: sideQuotes[0].color }}>
+                  {sideQuotes[0].initial}
+                </div>
+                <div>
+                  <p className="text-ink font-semibold text-sm">{sideQuotes[0].name}</p>
+                  <p className="text-ink-muted text-xs">{sideQuotes[0].role} · {sideQuotes[0].city}</p>
+                </div>
+              </div>
+            </div>
+            <div ref={card1Ref} className="flex flex-col justify-between rounded-2xl p-7 border border-border flex-1">
+              <div>
+                <Stars />
+                <blockquote className="text-ink-soft text-base leading-relaxed mt-4">
+                  &ldquo;{sideQuotes[1].text}&rdquo;
+                </blockquote>
+              </div>
+              <div className="flex items-center gap-3 mt-6 pt-4 border-t border-border">
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-white-pure font-bold text-xs shrink-0" style={{ backgroundColor: sideQuotes[1].color }}>
+                  {sideQuotes[1].initial}
+                </div>
+                <div>
+                  <p className="text-ink font-semibold text-sm">{sideQuotes[1].name}</p>
+                  <p className="text-ink-muted text-xs">{sideQuotes[1].role} · {sideQuotes[1].city}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

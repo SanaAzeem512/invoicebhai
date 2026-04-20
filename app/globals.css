@@ -1,62 +1,139 @@
 @import "tailwindcss";
 
-@source "./*.{ts,tsx}";
-@source "./components/*.{ts,tsx}";
-
-/* Linear.app design tokens — extracted from their production CSS */
 @theme {
-  /* Backgrounds */
-  --color-void: #010102;           /* marketing / hero bg */
-  --color-page-bg: #08090a;        /* primary page bg */
-  --color-surface: #0f1011;        /* level-1 panel / card */
-  --color-surface-raised: #141516; /* level-2 elevated */
-  --color-surface-inset: #191a1b;  /* level-3 deeper */
+  /* ── Palette ─────────────────────────────────────── */
+  --color-white:        #FAFAFA;
+  --color-white-pure:   #FFFFFF;
+  --color-ink:          #111111;
+  --color-ink-soft:     #374151;
+  --color-ink-muted:    #6B7280;
+  --color-border:       #E5E7EB;
+  --color-surface:      #F3F4F6;
 
-  /* Text */
-  --color-ink: #f7f8f8;            /* primary text */
-  --color-ink-secondary: #d0d6e0;  /* secondary text */
-  --color-ink-muted: #8a8f98;      /* tertiary text */
-  --color-ink-faint: #62666d;      /* quaternary text */
+  --color-green:        #25D366;   /* WhatsApp — THE color */
+  --color-green-dark:   #075E54;   /* WA header */
+  --color-green-deep:   #128C7E;   /* WA medium */
+  --color-green-light:  #D9FDD3;   /* WA sent bubble */
+  --color-green-tint:   #F0FDF4;   /* very light green bg */
+  --color-wa-chat-bg:   #EAE6DF;   /* WA chat background */
 
-  /* Borders */
-  --color-border: #23252a;         /* border-primary */
-  --color-border-strong: #34343a;  /* border-secondary */
-
-  /* Brand */
-  --color-accent: #5e6ad2;         /* Linear brand indigo */
-  --color-accent-2: #7170ff;       /* accent light / hover */
-  --color-accent-dark: #4f5bba;
-  --color-accent-bg: #18182f;      /* accent tint bg */
-
-  /* Status */
-  --color-emerald: #27a644;
-  --color-emerald-bg: #0d2e16;
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ── Fonts ──────────────────────────────────────── */
+  --font-heading: var(--font-syne);
+  --font-body:    var(--font-dm-sans);
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/* ── Base ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: auto; }
 
 body {
-  background: var(--color-page-bg);
-  color: var(--color-ink);
+  background-color: #FAFAFA;
+  color: #111111;
+  font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Animated gradient text — Linear's shimmer headline technique */
-@keyframes gradient-shift {
-  0%   { background-position: 200% center; }
-  100% { background-position: 0%   center; }
+/* ── Grain ──────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 9999;
 }
 
-.text-gradient-animate {
-  background-size: 200% auto;
-  animation: gradient-shift 4s linear infinite;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* ── Word mask reveal ───────────────────────────── */
+.word-wrap  { overflow: hidden; display: inline-block; vertical-align: bottom; }
+.word-inner { display: inline-block; }
+
+/* ── Hero headline crossfade ─────────────────────── */
+.headline-state {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
 }
+.headline-state.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Chat message animations ─────────────────────── */
+.chat-msg {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.chat-msg.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Floating badges ─────────────────────────────── */
+@keyframes ib-float-a {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50%       { transform: translateY(-10px) rotate(0deg); }
+}
+@keyframes ib-float-b {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50%       { transform: translateY(8px) rotate(1deg); }
+}
+@keyframes ib-float-c {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+@keyframes ib-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes ib-typing {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+
+.ib-badge-a { animation: ib-float-a 5s   ease-in-out infinite; }
+.ib-badge-b { animation: ib-float-b 4.2s ease-in-out infinite 0.5s; }
+.ib-badge-c { animation: ib-float-c 5.8s ease-in-out infinite 1s; }
+.ib-marquee { animation: ib-marquee 32s  linear     infinite; }
+
+.ib-dot {
+  display: inline-block;
+  animation: ib-typing 1.2s ease-in-out infinite;
+}
+.ib-dot:nth-child(2) { animation-delay: 0.2s; }
+.ib-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── Entrance animations ─────────────────────────── */
+@keyframes ib-fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ib-msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ib-fade-up   { animation: ib-fade-up 0.7s ease forwards; }
+.ib-msg-in    { animation: ib-msg-in  0.3s ease forwards; }
+
+/* ── Reduced motion ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ib-badge-a, .ib-badge-b, .ib-badge-c,
+  .ib-marquee, .ib-dot,
+  .chat-msg, .headline-state {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Scrollbar ───────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #FAFAFA; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #25D366; }

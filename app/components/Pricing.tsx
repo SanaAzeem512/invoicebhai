@@ -1,266 +1,280 @@
 "use client";
 
-import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
-import FadeUp from "./FadeUp";
+import { Check, X } from "lucide-react";
+import { gsap } from "gsap";
 
-type Period = "monthly" | "quarterly" | "yearly";
+function onTilt(e: React.MouseEvent<HTMLDivElement>) {
+  const el = e.currentTarget;
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const x = ((e.clientX - left) / width  - 0.5) * 16;
+  const y = ((e.clientY - top)  / height - 0.5) * -16;
+  gsap.to(el, { rotateY: x, rotateX: y, transformPerspective: 700, ease: "power2.out", duration: 0.35 });
+}
 
-const plans = [
+function onUntilt(e: React.MouseEvent<HTMLDivElement>) {
+  gsap.to(e.currentTarget, { rotateY: 0, rotateX: 0, ease: "power3.out", duration: 0.55 });
+}
+
+import { WA_URL } from "@/lib/constants";
+
+const PLANS = [
   {
     name: "Free",
-    tag: "Test / Single Invoice",
-    prices: { monthly: "₹0", quarterly: "₹0", yearly: "₹0" },
-    periods: { monthly: "forever", quarterly: "forever", yearly: "forever" },
-    savings: { monthly: null as string | null, quarterly: null as string | null, yearly: null as string | null },
-    cap: "5 invoices / mo",
-    features: ["WhatsApp invoicing", "GST support", "PDF download", "Unlimited customers", "Custom invoice theme", "Image & audio input"],
-    cta: "Get started", href: "/login", highlight: false, badge: null as string | null,
+    monthly: 0,
+    yearly: 0,
+    invoices: "5 invoices/month",
+    users: "1 user",
+    popular: false,
+    cta: "Get Started",
+    features: [
+      { text: "Unlimited Customers / Vendors", included: true },
+      { text: "Quotations & Custom Themes", included: true },
+      { text: "One-tap Invoice Forwarding", included: true },
+      { text: "Smart Memory", included: true },
+      { text: "Image & Audio Input", included: false },
+      { text: "E-Invoice, IRN & Eway Bill", included: false },
+      { text: "Priority Processing", included: false },
+      { text: "Priority Support", included: false },
+    ],
   },
   {
     name: "Plus",
-    tag: "Small Freelancers & Solo",
-    prices: { monthly: "₹149", quarterly: "₹399", yearly: "₹1,188" },
-    periods: { monthly: "/mo", quarterly: "/qtr", yearly: "/yr" },
-    savings: { monthly: null as string | null, quarterly: "Save ₹48" as string | null, yearly: "2 months free" as string | null },
-    cap: "50 invoices / mo",
-    features: ["Everything in Free", "50 invoices / month", "Multi-user (2 users)", "One-tap forwarding", "Smart memory", "Multi-currency*", "Quotations*"],
-    cta: "Go Plus", href: "/login?plan=plus", highlight: false, badge: "Most Popular" as string | null,
+    monthly: 149,
+    yearly: 119,
+    originalMonthly: 298,
+    invoices: "50 invoices/month",
+    users: "Up to 2 users",
+    popular: false,
+    cta: "Go Plus",
+    features: [
+      { text: "Unlimited Customers / Vendors", included: true },
+      { text: "Quotations & Custom Themes", included: true },
+      { text: "One-tap Invoice Forwarding", included: true },
+      { text: "Smart Memory", included: true },
+      { text: "Image & Audio Input", included: true },
+      { text: "E-Invoice, IRN & Eway Bill", included: true },
+      { text: "Priority Processing", included: false },
+      { text: "Priority Support", included: false },
+    ],
   },
   {
     name: "Pro",
-    tag: "Freelancers, Businesses",
-    prices: { monthly: "₹299", quarterly: "₹799", yearly: "₹2,388" },
-    periods: { monthly: "/mo", quarterly: "/qtr", yearly: "/yr" },
-    savings: { monthly: null as string | null, quarterly: "Save ₹98" as string | null, yearly: "2 months free" as string | null },
-    cap: "150 invoices / mo",
-    features: ["Everything in Plus", "150 invoices / month", "Multi-user (5 users)", "GST reports (GSTR-1, 3B)*", "E-Invoice / IRN*", "Eway Bill*", "Priority support"],
-    cta: "Go Pro", href: "/login?plan=pro", highlight: true, badge: null as string | null,
+    monthly: 299,
+    yearly: 239,
+    originalMonthly: 598,
+    invoices: "150 invoices/month",
+    users: "Up to 5 users",
+    popular: true,
+    cta: "Go Pro",
+    features: [
+      { text: "Unlimited Customers / Vendors", included: true },
+      { text: "Quotations & Custom Themes", included: true },
+      { text: "One-tap Invoice Forwarding", included: true },
+      { text: "Smart Memory", included: true },
+      { text: "Image & Audio Input", included: true },
+      { text: "E-Invoice, IRN & Eway Bill", included: true },
+      { text: "Priority Processing", included: true },
+      { text: "Priority Support", included: true },
+    ],
   },
   {
     name: "Business",
-    tag: "Growing Teams & Agencies",
-    prices: { monthly: "₹599", quarterly: "₹1,599", yearly: "₹4,788" },
-    periods: { monthly: "/mo", quarterly: "/qtr", yearly: "/yr" },
-    savings: { monthly: null as string | null, quarterly: "Save ₹198" as string | null, yearly: "2 months free" as string | null },
-    cap: "500 invoices / mo",
-    features: ["Everything in Pro", "500 invoices / month", "Multi-user (10 users)", "Multi-company (3)*", "Priority processing", "Account manager", "Feature requests"],
-    cta: "Go Business", href: "/login?plan=business", highlight: false, badge: null as string | null,
+    monthly: 599,
+    yearly: 479,
+    originalMonthly: 1198,
+    invoices: "500 invoices/month",
+    users: "Up to 10 users",
+    popular: false,
+    cta: "Go Business",
+    features: [
+      { text: "Unlimited Customers / Vendors", included: true },
+      { text: "Quotations & Custom Themes", included: true },
+      { text: "One-tap Invoice Forwarding", included: true },
+      { text: "Smart Memory", included: true },
+      { text: "Image & Audio Input", included: true },
+      { text: "E-Invoice, IRN & Eway Bill", included: true },
+      { text: "Priority Processing", included: true },
+      { text: "Priority Support", included: true },
+    ],
   },
 ];
 
-const PERIODS: Period[] = ["monthly", "quarterly", "yearly"];
-const PERIOD_LABELS: Record<Period, string> = { monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" };
-
 export default function Pricing() {
-  const [period, setPeriod] = useState<Period>("monthly");
+  const [yearly, setYearly] = useState(false);
+  const billingLabel = yearly ? "Average per month, billed yearly" : "Billed monthly";
 
   return (
-    <section id="pricing" className="py-20 sm:py-28" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-      <div className="max-w-[1200px] mx-auto px-6">
+    <section id="pricing" className="bg-ink py-24 lg:py-32">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
         {/* Header */}
-        <FadeUp className="text-center max-w-lg mx-auto mb-10">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
-            className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.08em] px-4 py-1.5 rounded-full mb-5"
-            style={{ background: "rgba(37,211,102,0.1)", color: "#25d366", border: "1px solid rgba(37,211,102,0.2)" }}
-          >
-            ✦ 7 DAYS FREE TRIAL ✦
-          </motion.div>
-          <p className="text-[12px] uppercase tracking-[0.14em] text-accent font-medium mb-3">Pricing</p>
-          <h2 className="text-[32px] sm:text-[40px] font-semibold text-ink tracking-[-0.022em] mb-4 leading-[1.08]">
-            Simple &amp; affordable pricing
-          </h2>
-          <p className="text-[15px] text-ink-muted leading-[1.6] tracking-[-0.011em]">
-            Start free. Upgrade when you&apos;re ready. All paid plans 50% off — launch discount.
-          </p>
-        </FadeUp>
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-14">
+          <div>
+            <p className="text-green text-sm font-semibold tracking-widest uppercase mb-3">
+              Pricing
+            </p>
+            <h2
+              className="font-heading font-bold text-white-pure leading-[1.1]"
+              style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}
+            >
+              Simple pricing,
+              <br />
+              serious value.
+            </h2>
+            <p className="text-white-pure/55 text-sm mt-4">
+              Start with 5 free invoices every month. Upgrade only when your volume grows.
+            </p>
+          </div>
 
-        {/* Period toggle */}
-        <div className="flex justify-center mb-10">
-          <div
-            className="flex items-center p-1 rounded-xl gap-1"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-          >
-            {PERIODS.map((p) => (
-              <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className="relative text-[13px] font-medium px-5 py-2 rounded-lg transition-colors duration-150 flex items-center gap-2"
-                style={{ color: period === p ? "#f7f8f8" : "#62666d" }}
-              >
-                {period === p && (
-                  <motion.span
-                    layoutId="period-bg"
-                    className="absolute inset-0 rounded-lg"
-                    style={{ background: "rgba(255,255,255,0.09)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  />
-                )}
-                <span className="relative">{PERIOD_LABELS[p]}</span>
-                {p === "yearly" && (
-                  <span className="relative text-[10px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: "rgba(37,211,102,0.15)", color: "#25d366" }}>
-                    −17%
-                  </span>
-                )}
-                {p === "quarterly" && (
-                  <span className="relative text-[10px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: "rgba(94,106,210,0.15)", color: "#828fff" }}>
-                    −10%
-                  </span>
-                )}
-              </button>
-            ))}
+          {/* Billing toggle */}
+          <div className="flex items-center gap-3 self-start">
+            <button
+              onClick={() => setYearly(false)}
+              className={`text-sm font-medium transition-colors ${
+                !yearly ? "text-white-pure" : "text-white-pure/40"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setYearly((v) => !v)}
+              className="relative w-12 h-6 rounded-full transition-colors duration-200 overflow-hidden"
+              style={{ backgroundColor: yearly ? "#25D366" : "#334155" }}
+              aria-label="Toggle billing period"
+            >
+              <span
+                className="absolute top-1 left-0 w-4 h-4 rounded-full bg-white-pure shadow transition-transform duration-200"
+                style={{ transform: yearly ? "translateX(28px)" : "translateX(4px)" }}
+              />
+            </button>
+            <button
+              onClick={() => setYearly(true)}
+              className={`text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                yearly ? "text-white-pure" : "text-white-pure/40"
+              }`}
+            >
+              Yearly
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-green text-ink">
+                SAVE 20%
+              </span>
+            </button>
           </div>
         </div>
 
-        {/* Cards — Pro gets featured treatment in the middle */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-          {plans.map((plan, i) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] }}
-              whileHover={{ y: -5 }}
-              className="relative rounded-xl flex flex-col overflow-hidden"
-              style={
-                plan.highlight
-                  ? {
-                      background: "linear-gradient(170deg, #1c1d35 0%, #0d0e1c 100%)",
-                      border: "1px solid rgba(94,106,210,0.4)",
-                      boxShadow: "0 0 0 1px rgba(94,106,210,0.12), 0 32px 80px -16px rgba(94,106,210,0.4)",
-                      marginTop: "-12px",
-                      marginBottom: "-12px",
-                    }
-                  : { background: "#0f1011", border: "1px solid rgba(255,255,255,0.07)" }
-              }
-            >
-              {/* Pro top glow line */}
-              {plan.highlight && (
-                <div className="h-[2px] w-full" style={{ background: "linear-gradient(90deg, transparent 0%, rgba(113,112,255,0.8) 50%, transparent 100%)" }} />
-              )}
+        {/* Plan cards */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+          {PLANS.map((plan) => {
+            const price = yearly ? plan.yearly : plan.monthly;
+            const original = "originalMonthly" in plan ? plan.originalMonthly : null;
 
-              <div className="p-5 flex flex-col flex-1">
-                {/* Badge */}
-                {plan.badge && (
-                  <span className="self-start text-[10px] font-bold px-2.5 py-1 rounded-full mb-3" style={{ background: "rgba(94,106,210,0.12)", color: "#828fff", border: "1px solid rgba(94,106,210,0.2)" }}>
-                    {plan.badge}
-                  </span>
+            return (
+              <div
+                key={plan.name}
+                onMouseMove={onTilt}
+                onMouseLeave={onUntilt}
+                className={`relative flex flex-col rounded-2xl p-6 transition-all duration-200 ${
+                  plan.popular
+                    ? "bg-white-pure/10 ring-2 ring-green scale-[1.02]"
+                    : "bg-white-pure/5 hover:bg-white-pure/8"
+                }`}
+              >
+                {/* Most popular badge */}
+                {plan.popular && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-green text-ink text-xs font-bold tracking-wide whitespace-nowrap">
+                    Most Popular
+                  </div>
                 )}
 
-                {/* Name */}
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-0.5" style={{ color: plan.highlight ? "rgba(113,112,255,0.7)" : "#62666d" }}>
+                {/* Plan name */}
+                <p className="font-heading font-bold text-white-pure text-lg mb-4">
                   {plan.name}
                 </p>
-                <p className="text-[11px] text-ink-faint mb-3 tracking-[-0.011em]">{plan.tag}</p>
 
                 {/* Price */}
-                <div className="flex items-baseline gap-1 mb-1">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={plan.prices[period]}
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={{ duration: 0.18 }}
-                      className="text-[30px] font-semibold text-ink tracking-[-0.028em]"
-                    >
-                      {plan.prices[period]}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span className="text-[12px]" style={{ color: plan.highlight ? "rgba(255,255,255,0.3)" : "#62666d" }}>
-                    {plan.periods[period]}
-                  </span>
-                </div>
-
-                <div className="h-4 mb-2">
-                  <AnimatePresence>
-                    {plan.savings[period] && (
-                      <motion.span
-                        key={String(plan.savings[period])}
-                        initial={{ opacity: 0, x: -6 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.18 }}
-                        className="text-[11px] font-medium"
-                        style={{ color: "#27a644" }}
-                      >
-                        {plan.savings[period]}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Cap pill */}
-                <div
-                  className="text-[11px] font-medium px-3 py-1.5 rounded-lg mb-4 text-center"
-                  style={
-                    plan.highlight
-                      ? { background: "rgba(94,106,210,0.15)", color: "#828fff", border: "1px solid rgba(94,106,210,0.22)" }
-                      : { background: "rgba(255,255,255,0.04)", color: "#62666d", border: "1px solid rgba(255,255,255,0.07)" }
-                  }
-                >
-                  {plan.cap}
-                </div>
-
-                <div className="h-px mb-4" style={{ background: plan.highlight ? "rgba(94,106,210,0.2)" : "rgba(255,255,255,0.05)" }} />
-
-                {/* Features */}
-                <ul className="space-y-2.5 flex-1 mb-5">
-                  {plan.features.map((feat, fi) => (
-                    <motion.li
-                      key={feat}
-                      initial={{ opacity: 0, x: -4 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.1 + i * 0.06 + fi * 0.025, duration: 0.25 }}
-                      className="flex items-start gap-2 text-[12px]"
-                    >
-                      <div className="w-3.5 h-3.5 mt-0.5 shrink-0 rounded flex items-center justify-center" style={{ background: plan.highlight ? "rgba(94,106,210,0.18)" : "rgba(255,255,255,0.06)" }}>
-                        <svg width="7" height="7" viewBox="0 0 8 8" fill="none" stroke={plan.highlight ? "#7170ff" : "#5e6ad2"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M1.5 4l1.5 1.5L6.5 2" />
-                        </svg>
+                <div className="mb-2">
+                  {plan.monthly === 0 ? (
+                    <span className="font-heading font-bold text-white-pure text-4xl">
+                      Free
+                    </span>
+                  ) : (
+                    <>
+                      {original && !yearly && (
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-white-pure/40 text-sm line-through">
+                            ₹{original}/mo
+                          </span>
+                          <span className="text-green text-xs font-bold">50% OFF</span>
+                        </div>
+                      )}
+                      <div className="flex items-baseline gap-1">
+                        <span className="font-heading font-bold text-white-pure text-4xl">
+                          ₹{price}
+                        </span>
+                        <span className="text-white-pure/50 text-sm">/month</span>
                       </div>
-                      <span className="tracking-[-0.011em]" style={{ color: plan.highlight ? "rgba(208,214,224,0.7)" : "#8a8f98" }}>{feat}</span>
-                    </motion.li>
-                  ))}
-                </ul>
+                    </>
+                  )}
+                </div>
+
+                {/* Meta */}
+                <p className="text-white-pure/50 text-xs mb-1">{plan.invoices}</p>
+                <p className="text-white-pure/50 text-xs mb-1">{plan.users}</p>
+                <p className="text-white-pure/35 text-[11px] mb-6">{billingLabel}</p>
 
                 {/* CTA */}
-                <motion.div whileHover={{ filter: "brightness(1.1)" }} whileTap={{ scale: 0.97 }}>
-                  <Link
-                    href={plan.href}
-                    className="text-[13px] font-semibold h-10 rounded-lg flex items-center justify-center gap-1.5 transition-all duration-150"
-                    style={
-                      plan.highlight
-                        ? { background: "linear-gradient(135deg, #5e6ad2 0%, #7170ff 100%)", color: "#fff", boxShadow: "0 0 0 1px rgba(94,106,210,0.5), 0 4px 14px -4px rgba(94,106,210,0.5)" }
-                        : { background: "rgba(255,255,255,0.06)", color: "#d0d6e0", border: "1px solid rgba(255,255,255,0.09)" }
-                    }
-                  >
-                    {plan.cta}
-                    {plan.highlight && (
-                      <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M2 7h10M7 2l5 5-5 5" />
-                      </svg>
-                    )}
-                  </Link>
-                </motion.div>
+                <a
+                  href={WA_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`block text-center py-2.5 rounded-[4px] text-sm font-semibold transition-colors duration-200 mb-6 ${
+                    plan.popular
+                      ? "bg-green text-ink hover:bg-green-deep"
+                      : "bg-white-pure/10 text-white-pure hover:bg-white-pure/20"
+                  }`}
+                >
+                  {plan.cta}
+                </a>
+
+                {/* Divider */}
+                <div className="h-px bg-white-pure/10 mb-5" />
+
+                {/* Feature list */}
+                <ul className="space-y-3 flex-1">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      {feature.included ? (
+                        <Check
+                          size={14}
+                          strokeWidth={2.5}
+                          className="text-green shrink-0 mt-0.5"
+                        />
+                      ) : (
+                        <X
+                          size={14}
+                          strokeWidth={2.5}
+                          className="text-white-pure/20 shrink-0 mt-0.5"
+                        />
+                      )}
+                      <span
+                        className={`text-xs leading-relaxed ${
+                          feature.included ? "text-white-pure/80" : "text-white-pure/30"
+                        }`}
+                      >
+                        {feature.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
 
-        <FadeUp delay={0.3}>
-          <p className="text-center text-[12px] text-ink-faint mt-10 tracking-[-0.011em]">
-            * Features under active development &nbsp;·&nbsp; +18% GST on paid plans (claimable as ITC) &nbsp;·&nbsp; Cancel anytime
-          </p>
-        </FadeUp>
+        {/* Footer notes */}
+        <p className="text-center text-white-pure/30 text-xs mt-8">
+          7-day free trial on all plans · +18% GST applicable · Claim as Input Tax Credit (ITC)
+        </p>
       </div>
     </section>
   );

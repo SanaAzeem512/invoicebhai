@@ -1,180 +1,241 @@
 "use client";
 
-import { motion } from "motion/react";
-import WhatsAppMockup from "./WhatsAppMockup";
+import { useEffect, useRef, useState } from "react";
+import { MessageCircle, ArrowRight, Download, CheckCheck } from "lucide-react";
+import { gsap } from "gsap";
+import { WA_URL } from "@/lib/constants";
 
-const EASE = [0.19, 1, 0.22, 1] as const;
+type ChatStep = 0 | 1 | 2 | 3 | 4 | 5;
 
-const stats = [
-  { value: "75,000+", label: "Businesses" },
-  { value: "< 60 sec", label: "Per invoice" },
-  { value: "99.8%", label: "AI accuracy" },
+const AVATARS = [
+  { initials: "R", color: "#25D366" },
+  { initials: "P", color: "#128C7E" },
+  { initials: "A", color: "#075E54" },
+  { initials: "V", color: "#25D366" },
 ];
 
-export default function Hero() {
+function InvoiceCard() {
   return (
-    <section className="relative overflow-hidden bg-void pt-32 pb-24 sm:pt-44 sm:pb-32">
-      {/* Large radial glow */}
-      <div
-        className="absolute -top-60 left-1/2 -translate-x-1/2 w-[1100px] h-[800px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 55% 45% at 50% 0%, rgba(37,211,102,0.1) 0%, rgba(94,106,210,0.14) 40%, transparent 70%)",
-        }}
-      />
-      {/* Grid */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
-      />
-      {/* Bottom fade */}
-      <div
-        className="absolute bottom-0 inset-x-0 h-40 pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent, var(--color-page-bg))" }}
-      />
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden w-[230px] shadow-lg">
+      <div className="px-3 pt-3 pb-2 border-b border-gray-100">
+        <p className="text-[9px] font-bold uppercase tracking-widest text-green-dark mb-1">Tax Invoice · GST Ready</p>
+        <p className="font-heading font-bold text-ink text-sm">#IB-2204 · Rajan Traders</p>
+        <p className="text-ink-muted text-[11px] mt-0.5">18 Apr 2026 · Due: 23 Apr 2026</p>
+      </div>
+      <div className="px-3 py-2 bg-green-tint">
+        <p className="font-heading font-extrabold text-xl text-ink">₹1,24,400</p>
+        <p className="text-[11px] text-ink-muted mt-0.5">incl. 18% GST · PDF ready</p>
+      </div>
+      <div className="flex border-t border-gray-100">
+        <button className="flex-1 flex items-center justify-center gap-1 py-2 text-[11px] font-semibold text-ink-muted border-r border-gray-100 hover:bg-surface transition-colors">
+          <Download size={10} /> Preview
+        </button>
+        <button className="flex-1 flex items-center justify-center gap-1 py-2 text-[11px] font-bold text-green-dark hover:bg-green-tint transition-colors">
+          <MessageCircle size={10} /> Forward
+        </button>
+      </div>
+    </div>
+  );
+}
 
-      <div className="relative max-w-[1200px] mx-auto px-6">
-        <div className="grid lg:grid-cols-[1fr_480px] gap-12 lg:gap-20 items-center">
+function onPhoneTilt(e: React.MouseEvent<HTMLDivElement>, el: HTMLDivElement) {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const x = ((e.clientX - left) / width - 0.5) * 14;
+  const y = ((e.clientY - top) / height - 0.5) * -14;
+  gsap.to(el, { rotateY: x, rotateX: y, transformPerspective: 800, ease: "power2.out", duration: 0.4 });
+}
 
-          {/* Left */}
-          <div>
-            {/* Live badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
-              className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-muted border border-white/[0.07] rounded-full px-3.5 py-1 mb-7"
-              style={{ background: "rgba(255,255,255,0.03)" }}
-            >
-              <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: "#25d366" }} />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: "#25d366" }} />
-              </span>
-              We are live · Start invoicing today
-            </motion.div>
+function onPhoneUntilt(el: HTMLDivElement) {
+  gsap.to(el, { rotateY: 0, rotateX: 0, ease: "power3.out", duration: 0.6 });
+}
 
-            {/* Headline */}
-            <h1 className="text-[52px] sm:text-[64px] lg:text-[76px] font-semibold leading-[1.02] tracking-[-0.025em] mb-6">
-              <motion.span
-                initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.85, delay: 0.08, ease: EASE }}
-                className="block text-ink"
-              >
-                GST invoices
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.85, delay: 0.15, ease: EASE }}
-                className="block text-ink"
-              >
-                via WhatsApp ·
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.85, delay: 0.22, ease: EASE }}
-                className="block text-gradient-animate"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(90deg, #25d366 0%, #5e6ad2 35%, #a78bfa 65%, #25d366 100%)",
-                }}
-              >
-                In your language.
-              </motion.span>
-            </h1>
+export default function Hero() {
+  const [step, setStep] = useState<ChatStep>(0);
+  const phoneRef = useRef<HTMLDivElement>(null);
 
-            {/* Subheadline */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: EASE }}
-              className="text-[17px] text-ink-muted leading-[1.65] tracking-[-0.012em] mb-9 max-w-[420px]"
-            >
-              If you know how to chat, you know how to invoice. Our AI creates
-              a GST-ready invoice in under 60 seconds — no app, no dashboard,
-              just WhatsApp.
-            </motion.p>
+  useEffect(() => {
+    const timers = [
+      setTimeout(() => setStep(1), 800),
+      setTimeout(() => setStep(2), 2000),
+      setTimeout(() => setStep(3), 2700),
+      setTimeout(() => setStep(4), 4000),
+      setTimeout(() => setStep(5), 4800),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
 
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.38, ease: EASE }}
-              className="flex flex-col sm:flex-row gap-3 mb-12"
-            >
-              <motion.a
-                href="https://wa.me/918080808080"
-                whileHover={{ scale: 1.02, filter: "brightness(1.1)" }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="inline-flex items-center justify-center gap-2.5 text-[14px] font-semibold text-white h-11 px-6 rounded-lg"
-                style={{
-                  background: "linear-gradient(135deg, #25d366 0%, #128c7e 100%)",
-                  boxShadow: "0 0 0 1px rgba(37,211,102,0.35), 0 8px 28px -4px rgba(37,211,102,0.4)",
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                </svg>
-                Open WhatsApp
-              </motion.a>
-              <motion.a
-                href="#how-it-works"
-                whileHover={{ filter: "brightness(1.2)" }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="inline-flex items-center justify-center gap-2 text-[14px] font-medium text-ink-muted h-11 px-6 rounded-lg border border-white/[0.08] hover:text-ink-secondary transition-colors duration-150"
-                style={{ background: "rgba(255,255,255,0.03)" }}
-              >
-                See how it works
-                <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 7h10M7 2l5 5-5 5" />
-                </svg>
-              </motion.a>
-            </motion.div>
+  return (
+    <section className="relative h-screen flex items-center px-6 md:px-12 bg-white overflow-hidden">
+      <div className="max-w-7xl mx-auto w-full grid md:grid-cols-[55fr_45fr] gap-12 items-center pt-16">
 
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.55 }}
-              className="flex items-center gap-0 pt-5"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
-            >
-              {stats.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.62 + i * 0.08, duration: 0.5, ease: EASE }}
-                  className="flex-1 text-center first:text-left last:text-right"
-                >
-                  <p className="text-[22px] font-semibold text-ink tracking-[-0.025em] leading-tight">
-                    {stat.value}
-                  </p>
-                  <p className="text-[11px] text-ink-faint mt-0.5 tracking-[0.05em] uppercase font-medium">
-                    {stat.label}
-                  </p>
-                </motion.div>
-              ))}
-            </motion.div>
+        {/* ── Left: Headline + CTA ───────────── */}
+        <div>
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-green/40 bg-green-tint mb-5 ib-fade-up" style={{ animationDelay: "0ms" }}>
+            <span className="w-2 h-2 rounded-full bg-green animate-pulse" />
+            <span className="text-xs font-semibold text-green-dark tracking-wide">WhatsApp-native · No app needed</span>
           </div>
 
-          {/* Right: WhatsApp mockup */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: EASE }}
-            className="relative"
+          {/* Headline */}
+          <h1
+            className="font-heading font-extrabold text-ink leading-[1.04] mb-4 ib-fade-up"
+            style={{ fontSize: "clamp(2.2rem, 4.2vw, 4rem)", animationDelay: "80ms" }}
           >
-            <WhatsAppMockup />
-          </motion.div>
+            GST invoices.<br />
+            From WhatsApp.<br />
+            <span className="text-green">60 seconds.</span>
+          </h1>
+
+          {/* Sub */}
+          <p className="text-ink-muted text-base leading-relaxed max-w-md mb-7 ib-fade-up" style={{ animationDelay: "160ms" }}>
+            Type your invoice details in WhatsApp. InvoiceBhai builds a compliant PDF in seconds — no app, no dashboard, no training.
+          </p>
+
+          {/* CTAs */}
+          <div className="flex flex-col sm:flex-row items-start gap-3 mb-8 ib-fade-up" style={{ animationDelay: "240ms" }}>
+            <a
+              href={WA_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-green text-white-pure rounded-lg font-heading font-bold text-base hover:bg-green-deep transition-colors shadow-lg shadow-green/25"
+            >
+              <MessageCircle size={18} />
+              Try free on WhatsApp
+              <ArrowRight size={16} />
+            </a>
+            <a
+              href="#how"
+              className="inline-flex items-center gap-2 px-7 py-3.5 border border-border text-ink rounded-lg font-semibold text-base hover:border-ink transition-colors"
+            >
+              See how it works
+            </a>
+          </div>
+
+          {/* Social proof */}
+          <div className="flex items-center gap-3 ib-fade-up" style={{ animationDelay: "320ms" }}>
+            <div className="flex -space-x-2">
+              {AVATARS.map((a, i) => (
+                <div
+                  key={i}
+                  className="w-9 h-9 rounded-full border-2 border-white-pure flex items-center justify-center text-white-pure text-xs font-bold"
+                  style={{ backgroundColor: a.color }}
+                >
+                  {a.initials}
+                </div>
+              ))}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-ink">30+ professions use InvoiceBhai</p>
+              <p className="text-xs text-ink-muted">7-day free trial · No credit card needed</p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Right: WA Chat mockup ──────────── */}
+        <div className="relative hidden md:flex justify-center">
+          {/* Phone card */}
+          <div
+            ref={phoneRef}
+            onMouseMove={(e) => phoneRef.current && onPhoneTilt(e, phoneRef.current)}
+            onMouseLeave={() => phoneRef.current && onPhoneUntilt(phoneRef.current)}
+            className="w-full max-w-[340px] rounded-2xl overflow-hidden shadow-2xl border border-gray-200"
+            style={{ fontFamily: "system-ui, -apple-system, sans-serif", transformStyle: "preserve-3d" }}
+          >
+            {/* WA header */}
+            <div className="flex items-center gap-2.5 px-4 py-3 bg-green-dark">
+              <div className="w-8 h-8 rounded-full bg-green flex items-center justify-center text-white-pure text-xs font-bold shrink-0">IB</div>
+              <div className="flex-1">
+                <p className="text-white-pure font-semibold text-sm leading-none">InvoiceBhai</p>
+                <p className="text-white-pure/70 text-xs">online · GST invoicing</p>
+              </div>
+            </div>
+
+            {/* Chat body */}
+            <div className="px-3 py-4 space-y-2 min-h-[380px] bg-wa-chat-bg">
+              {/* Date chip */}
+              <div className="flex justify-center mb-2">
+                <span className="bg-white/80 text-gray-500 text-[10px] px-2.5 py-0.5 rounded-full">Today</span>
+              </div>
+
+              {/* User message — always visible */}
+              <div className="flex justify-end">
+                <div className="px-3 py-2 rounded-2xl rounded-tr-sm max-w-[85%] shadow-sm bg-green-light">
+                  <p className="text-xs text-ink leading-relaxed whitespace-pre-line">{"Invoice for Rajan Traders\n3 items:\n- Plywood sheets ×50 = ₹85,000\n- Hardware fittings = ₹12,000\n- Labour charges = ₹8,000"}</p>
+                  <p className="text-[10px] text-right text-ink-muted/70 mt-1 flex items-center justify-end gap-1">9:40 <CheckCheck size={12} className="text-green-deep" /></p>
+                </div>
+              </div>
+
+              {/* Step 1: Typing */}
+              {step === 1 && (
+                <div className="flex items-start ib-msg-in">
+                  <div className="flex gap-1 px-3 py-2.5 bg-white rounded-2xl rounded-bl-sm shadow-sm">
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2+: Bot response */}
+              {step >= 2 && (
+                <div className="flex items-start ib-msg-in">
+                  <div className="px-3 py-2 bg-white rounded-2xl rounded-bl-sm max-w-[85%] shadow-sm">
+                    <p className="text-xs text-ink leading-relaxed">{"Got it! Building your invoice ✨\n✓ GST @ 18% applied\n✓ HSN codes matched automatically"}</p>
+                    <p className="text-[10px] text-gray-400 mt-1">9:41</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Typing again */}
+              {step === 3 && (
+                <div className="flex items-start ib-msg-in">
+                  <div className="flex gap-1 px-3 py-2.5 bg-white rounded-2xl rounded-bl-sm shadow-sm">
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                    <span className="ib-dot w-1.5 h-1.5 rounded-full bg-gray-400" />
+                  </div>
+                </div>
+              )}
+
+              {/* Step 4+: Invoice card */}
+              {step >= 4 && (
+                <div className="flex items-start ib-msg-in">
+                  <InvoiceCard />
+                </div>
+              )}
+
+              {/* Step 5+: Ready message */}
+              {step >= 5 && (
+                <div className="flex items-start ib-msg-in">
+                  <div className="px-3 py-2 bg-white rounded-2xl rounded-bl-sm max-w-[85%] shadow-sm">
+                    <p className="text-xs text-ink">Ready! Share directly with Rajan Traders? 📤</p>
+                    <p className="text-[10px] text-gray-400 mt-1">9:42</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Input bar */}
+            <div className="flex items-center gap-2 px-3 py-2 border-t border-gray-200 bg-[#F0F2F5]">
+              <div className="flex-1 bg-white rounded-full px-3 py-1.5 text-xs text-gray-400">Type a message</div>
+            </div>
+          </div>
+
+          {/* Floating badge — top right */}
+          {step >= 5 && (
+            <div className="absolute -top-4 -right-4 bg-white border border-border rounded-xl px-3 py-2 shadow-lg ib-fade-up ib-badge-a">
+              <p className="text-[11px] font-bold text-ink">Invoice sent ✓</p>
+              <p className="text-[10px] text-ink-muted">Just now · ₹1,24,400</p>
+            </div>
+          )}
+
+          {/* Floating badge — bottom left */}
+          {step >= 5 && (
+            <div className="absolute -bottom-4 -left-4 bg-green-tint border border-green/30 rounded-xl px-3 py-2 shadow-lg ib-fade-up ib-badge-b">
+              <p className="text-[11px] font-bold text-green-dark">PDF ready ↗</p>
+              <p className="text-[10px] text-ink-muted">Rajan Traders · share now</p>
+            </div>
+          )}
         </div>
       </div>
     </section>
